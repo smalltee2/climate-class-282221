@@ -221,7 +221,7 @@ const SCEN=[
 ];
 const PATTERN={A:{name:"กลไก",tpl:"จากขั้น ____ ไปสู่ขั้น ____ ในห่วงโซ่ เกิดขึ้นได้อย่างไร"},
                B:{name:"ข้อมูล",tpl:"ข้อมูล ____ ที่กลุ่มยกมา มาจากแหล่งใด และเกี่ยวกับสถานการณ์ของกลุ่มอย่างไร"},
-               C:{name:"การคำนวณ",tpl:"ค่า ____ kgCO₂e ที่ลดได้ มาจากปริมาณ ____ คูณค่า EF ____ และปริมาณนี้ได้มาจากอะไร"}};
+               C:{name:"มาตรการ",tpl:"มาตรการ ____ ของกลุ่ม ลดสาเหตุหรือรับมือผลกระทบ และทำได้จริงอย่างไร"}};
 const patternOf=g=>["A","B","C"][(g-1)%3];
 const askerOf=g=>g%9+1;
 const EXITQ=[
@@ -447,10 +447,10 @@ function vWork(v){
   const g=S.sel.work,w=W(g),s=SCEN[g-1];
   v.innerHTML=stageHead("work","อภิปรายกลุ่ม")+
   `<div class="stack">
-   <div class="notice"><b>โจทย์ของทุกกลุ่ม (เขียนลงกระดาษ A4):</b> 1) ห่วงโซ่อย่างน้อย 5 ขั้น ต้องมีขั้นกลไกเรือนกระจก 2) ข้อมูลจริง 1 ชิ้นจากสไลด์ 9–11 พร้อมแหล่งที่มา 3) มาตรการ Mitigation 1 ข้อ และ Adaptation 1 ข้อ 4) ปริมาณที่ลดได้เป็น kgCO₂e ตามค่า EF ในสไลด์ 16 (กลุ่ม 9 อธิบายผลต่อ PM2.5 และสุขภาพแทน)</div>
+   <div class="notice"><b>โจทย์ของทุกกลุ่ม (เขียนลงกระดาษ A4):</b> 1) ห่วงโซ่อย่างน้อย 5 ขั้น ต้องมีขั้นกลไกเรือนกระจก 2) ข้อมูลจริง 1 ชิ้นจากสไลด์ 9–11 พร้อมแหล่งที่มา 3) มาตรการ Mitigation 1 ข้อ และ Adaptation 1 ข้อ</div>
    <div class="tiles" id="tiles"></div>
    <div class="panel stack">
-     <div class="row"><h3>กลุ่ม ${g} · ${h(s.t)}</h3><span class="spacer"></span>${s.ef?`<span class="chip cool">EF ${h(s.ef)} ${s.efv.toFixed(4)} kgCO₂e/${h(s.unit)}</span>`:`<span class="chip">ไม่ต้องคำนวณ</span>`}</div>
+     <div class="row"><h3>กลุ่ม ${g} · ${h(s.t)}</h3></div>
      ${S.st?.groups?.[g-1]?`<p class="small muted">สมาชิก: ${S.st.groups[g-1].map(p=>h(p.name)).join(" · ")}</p>`:""}
      <div class="grid2">
        <div class="stack">
@@ -470,20 +470,15 @@ function vWork(v){
    </div></div>`;
   renderWorkTiles();if(S.edit) renderEditor();
 }
-function blankEx(){return {chain:["","","","",""],data:{text:"",source:""},mitigation:"",adaptation:"",calc:{quantity:"",ef:"",result:""}}}
+function blankEx(){return {chain:["","","","",""],data:{text:"",source:""},mitigation:"",adaptation:""}}
 function renderEditor(){
-  const el=$("#editor");if(!el) return;const e=S.edit,s=SCEN[S.sel.work-1];
-  const q=parseFloat(e.calc.quantity),f=parseFloat(e.calc.ef||s.efv),r=parseFloat(e.calc.result);
-  const comp=isFinite(q)&&isFinite(f)?q*f:null;const mm=comp!=null&&isFinite(r)&&Math.abs(comp-r)>Math.max(.01,Math.abs(comp)*.02);
+  const el=$("#editor");if(!el) return;const e=S.edit;
   el.innerHTML=`<div class="stack" style="border-top:1px solid var(--line);padding-top:14px">
    <h3>พิมพ์ข้อความจากแผ่นงาน</h3>
    <div class="chain">${e.chain.map((c,k)=>`<div class="s"><b>${k+1}</b><input type="text" id="ch${k}" value="${h(c)}" aria-label="ขั้นที่ ${k+1}" placeholder="ขั้นที่ ${k+1}"></div>`).join("")}
    <div class="row"><button class="btn ghost" data-act="ch-add">+ เพิ่มขั้น</button>${e.chain.length>5?`<button class="btn ghost" data-act="ch-del">− ลบขั้นสุดท้าย</button>`:""}</div></div>
    <div class="grid2"><label class="f">ข้อมูลจริง<input type="text" id="dtext" value="${h(e.data.text)}"></label><label class="f">แหล่งที่มา<input type="text" id="dsrc" value="${h(e.data.source)}" placeholder="เช่น NOAA, NASA GISTEMP, BTR1"></label></div>
    <div class="grid2"><label class="f">Mitigation<textarea id="mit">${h(e.mitigation)}</textarea></label><label class="f">Adaptation<textarea id="ada">${h(e.adaptation)}</textarea></label></div>
-   ${s.ef?`<div class="grid3"><label class="f">ปริมาณที่ลดได้ (${h(s.unit)})<input type="text" inputmode="decimal" id="cq" value="${h(e.calc.quantity)}"></label><label class="f">EF<input type="text" inputmode="decimal" id="cef" value="${h(e.calc.ef||s.efv)}"></label><label class="f">กลุ่มคำนวณได้ (kgCO₂e)<input type="text" inputmode="decimal" id="cr" value="${h(e.calc.result)}"></label></div>
-   <p class="small" id="calcnote" style="color:${mm?"var(--warn)":"var(--muted)"}">${comp!=null?`ตรวจ: ${q} × ${f} = ${comp.toFixed(2)} kgCO₂e${mm?" ไม่ตรงกับที่กลุ่มคำนวณ ภาพจะแสดงทั้งสองค่า":""}`:"ใส่ปริมาณเป็นตัวเลขเพื่อให้ระบบตรวจผลคูณ"}</p>`
-   :`<label class="f">ผลต่อ PM2.5 และสุขภาพ<textarea id="cr">${h(e.calc.result)}</textarea></label>`}
    <div class="row"><button class="btn lg heat" data-act="work-make">สร้างภาพนำเสนอและส่ง</button></div></div>`;
 }
 function readEditor(){
@@ -491,7 +486,6 @@ function readEditor(){
   e.chain=e.chain.map((_,k)=>$("#ch"+k)?.value??"");
   e.data={text:$("#dtext")?.value||"",source:$("#dsrc")?.value||""};
   e.mitigation=$("#mit")?.value||"";e.adaptation=$("#ada")?.value||"";
-  e.calc={quantity:$("#cq")?.value||"",ef:$("#cef")?.value||"",result:$("#cr")?.value||""};
 }
 async function sendWork(kind,blob,mime,extra={}){
   const g=S.sel.work;S.busy=true;
@@ -536,22 +530,13 @@ async function makeSlideImage(g,e){
     fitText(x,t,bx+20,by+68,bw-40,bh-84,rows===1?30:26,500,INK);
     if(cI<per-1&&i<steps.length-1){const ax=bx+bw+8,ay=by+bh/2;x.strokeStyle=MUT;x.lineWidth=4;x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+gap-18,ay);x.stroke();x.fillStyle=MUT;x.beginPath();x.moveTo(ax+gap-16,ay);x.lineTo(ax+gap-30,ay-9);x.lineTo(ax+gap-30,ay+9);x.closePath();x.fill()}
   });
-  const py=240+rows*(bh+34)+16,ph=H-py-80,pw=(Wd-160-2*40)/3;
-  [["ข้อมูลจริง",COOL],["มาตรการ",HEAT],[s.ef?"การลดก๊าซ":"ผลต่อ PM2.5 และสุขภาพ",COOL]].forEach((p,i)=>{const px=80+i*(pw+40);x.fillStyle=SUNK;rr(x,px,py,pw,ph,18);x.fill();
+  const py=240+rows*(bh+34)+16,ph=H-py-80,pw=(Wd-160-40)/2;
+  [["ข้อมูลจริง",COOL],["มาตรการ",HEAT]].forEach((p,i)=>{const px=80+i*(pw+40);x.fillStyle=SUNK;rr(x,px,py,pw,ph,18);x.fill();
     x.fillStyle=p[1];x.font='600 26px "IBM Plex Sans Thai"';x.fillText(p[0],px+28,py+24);
     const ix=px+28,iy=py+70,iw=pw-56,ih=ph-96;
     if(i===0){const used=fitText(x,e.data.text||"—",ix,iy,iw,ih-50,28,400,INK);if(e.data.source) fitText(x,"ที่มา: "+e.data.source,ix,iy+Math.min(used+12,ih-40),iw,40,22,500,MUT)}
     if(i===1){x.fillStyle=HEAT;x.font='600 22px "IBM Plex Sans Thai"';x.fillText("Mitigation",ix,iy);const u=fitText(x,e.mitigation||"—",ix,iy+34,iw,(ih-80)/2,26,400,INK);
       const y2=iy+34+Math.min(u,(ih-80)/2)+16;x.fillStyle=COOL;x.font='600 22px "IBM Plex Sans Thai"';x.fillText("Adaptation",ix,y2);fitText(x,e.adaptation||"—",ix,y2+34,iw,iy+ih-(y2+34),26,400,INK)}
-    if(i===2){
-      if(s.ef){const q=parseFloat(e.calc.quantity),f=parseFloat(e.calc.ef||s.efv),r=parseFloat(e.calc.result);const comp=isFinite(q)&&isFinite(f)?q*f:null;
-        x.fillStyle=MUT;x.font='500 24px "IBM Plex Sans Thai"';x.fillText(`${e.calc.quantity||"?"} ${s.unit} × ${e.calc.ef||s.efv} kgCO₂e/${s.unit}`,ix,iy);
-        x.fillStyle=INK;x.font='700 64px "Bai Jamjuree"';x.fillText(comp!=null?comp.toFixed(2):(e.calc.result||"—"),ix,iy+44);
-        x.fillStyle=MUT;x.font='500 24px "IBM Plex Sans Thai"';x.fillText("kgCO₂e ที่ลดได้",ix,iy+124);
-        if(comp!=null&&isFinite(r)&&Math.abs(comp-r)>Math.max(.01,Math.abs(comp)*.02)){x.fillStyle=HEAT;x.font='500 22px "IBM Plex Sans Thai"';x.fillText(`กลุ่มคำนวณได้ ${r} (ระบบตรวจผลคูณใหม่)`,ix,iy+166)}
-        fitText(x,`EF ${s.ef} จาก TGO ตามสไลด์ 16`,ix,iy+ih-34,iw,30,20,400,MUT);
-      }else fitText(x,e.calc.result||"—",ix,iy,iw,ih,28,400,INK);
-    }
   });
   x.fillStyle=MUT;x.font='400 20px "IBM Plex Sans Thai"';x.fillText("282121 · สัปดาห์ที่ 7 · ภาพนี้สร้างจากข้อความที่กลุ่มพิมพ์",80,H-50);
   return await new Promise(r=>c.toBlob(r,"image/png"));
@@ -751,8 +736,7 @@ document.addEventListener("change",async ev=>{
   if(t.id==="durq") S.dur.q=Math.max(30,+t.value||60);
   if(t.dataset.note!=null){const i=+t.dataset.note,g=S.sel.exit,e=exitRaw(g);e.q=e.q||[{},{},{}];e.q[i]=Object.assign({},e.q[i],{note:t.value});try{await call("setExit",{group:g,data:e})}catch(x){toast(x.message,6000)}}
 });
-document.addEventListener("input",ev=>{if(!ev.target.closest("#editor")) return;readEditor();
-  if(/^(cq|cef|cr)$/.test(ev.target.id)){const e=S.edit,s=SCEN[S.sel.work-1],q=parseFloat(e.calc.quantity),f=parseFloat(e.calc.ef||s.efv),n=$("#calcnote");if(n&&isFinite(q)&&isFinite(f)) n.textContent=`ตรวจ: ${q} × ${f} = ${(q*f).toFixed(2)} kgCO₂e`}});
+document.addEventListener("input",ev=>{if(!ev.target.closest("#editor")) return;readEditor()});
 document.addEventListener("keydown",ev=>{if(route()!=="slides"||S.st?.slides||/INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
   if(ev.key==="ArrowRight"||ev.key==="PageDown"){S.sel.slide=Math.min(MOCK.length-1,S.sel.slide+1);render()}
   if(ev.key==="ArrowLeft"||ev.key==="PageUp"){S.sel.slide=Math.max(0,S.sel.slide-1);render()}});

@@ -220,7 +220,7 @@ const SCEN=[
  {t:"เผาตอซังข้าวโพดก่อนฤดูปลูก", ef:null, efv:null, unit:""}
 ];
 const PATTERN={A:{name:"กลไก",tpl:"จากขั้น ____ ไปสู่ขั้น ____ ในห่วงโซ่ เกิดขึ้นได้อย่างไร"},
-               B:{name:"ข้อมูล",tpl:"ข้อมูล ____ ที่กลุ่มยกมา มาจากแหล่งใด และเกี่ยวกับสถานการณ์ของกลุ่มอย่างไร"},
+               B:{name:"ผลกระทบ",tpl:"ผลกระทบ ____ ในห่วงโซ่ของกลุ่ม เกิดกับใคร และรุนแรงขึ้นอย่างไร"},
                C:{name:"มาตรการ",tpl:"มาตรการ ____ ของกลุ่ม ลดสาเหตุหรือรับมือผลกระทบ และทำได้จริงอย่างไร"}};
 const patternOf=g=>["A","B","C"][(g-1)%3];
 const askerOf=g=>g%9+1;
@@ -446,7 +446,7 @@ function vWork(v){
   const g=S.sel.work,w=W(g),s=SCEN[g-1];
   v.innerHTML=stageHead("work","อภิปรายกลุ่ม")+
   `<div class="stack">
-   <div class="notice"><b>โจทย์ของทุกกลุ่ม (เขียนลงกระดาษ A4):</b> 1) ห่วงโซ่อย่างน้อย 5 ขั้น ต้องมีขั้นกลไกเรือนกระจก 2) ข้อมูลจริง 1 ชิ้นจากสไลด์ในคาบ พร้อมแหล่งที่มา (NOAA, NASA, BTR1 หรือ IPCC) 3) มาตรการ Mitigation 1 ข้อ และ Adaptation 1 ข้อ</div>
+   <div class="notice"><b>โจทย์ของทุกกลุ่ม (เขียนลงกระดาษ A4):</b> 1) ห่วงโซ่อย่างน้อย 5 ขั้น ต้องมีขั้นกลไกเรือนกระจก 2) มาตรการ Mitigation 1 ข้อ และ Adaptation 1 ข้อ</div>
    <div class="tiles" id="tiles"></div>
    <div class="panel stack">
      <div class="row"><h3>กลุ่ม ${g} · ${h(s.t)}</h3></div>
@@ -469,21 +469,19 @@ function vWork(v){
    </div></div>`;
   renderWorkTiles();if(S.edit) renderEditor();
 }
-function blankEx(){return {chain:["","","","",""],data:{text:"",source:""},mitigation:"",adaptation:""}}
+function blankEx(){return {chain:["","","","",""],mitigation:"",adaptation:""}}
 function renderEditor(){
   const el=$("#editor");if(!el) return;const e=S.edit;
   el.innerHTML=`<div class="stack" style="border-top:1px solid var(--line);padding-top:14px">
    <h3>พิมพ์ข้อความจากแผ่นงาน</h3>
    <div class="chain">${e.chain.map((c,k)=>`<div class="s"><b>${k+1}</b><input type="text" id="ch${k}" value="${h(c)}" aria-label="ขั้นที่ ${k+1}" placeholder="ขั้นที่ ${k+1}"></div>`).join("")}
    <div class="row"><button class="btn ghost" data-act="ch-add">+ เพิ่มขั้น</button>${e.chain.length>5?`<button class="btn ghost" data-act="ch-del">− ลบขั้นสุดท้าย</button>`:""}</div></div>
-   <div class="grid2"><label class="f">ข้อมูลจริง<input type="text" id="dtext" value="${h(e.data.text)}"></label><label class="f">แหล่งที่มา<input type="text" id="dsrc" value="${h(e.data.source)}" placeholder="เช่น NOAA, NASA GISTEMP, BTR1"></label></div>
    <div class="grid2"><label class="f">Mitigation<textarea id="mit">${h(e.mitigation)}</textarea></label><label class="f">Adaptation<textarea id="ada">${h(e.adaptation)}</textarea></label></div>
    <div class="row"><button class="btn lg heat" data-act="work-make">สร้างภาพนำเสนอและส่ง</button></div></div>`;
 }
 function readEditor(){
   const e=S.edit;if(!e||!$("#editor")) return;
   e.chain=e.chain.map((_,k)=>$("#ch"+k)?.value??"");
-  e.data={text:$("#dtext")?.value||"",source:$("#dsrc")?.value||""};
   e.mitigation=$("#mit")?.value||"";e.adaptation=$("#ada")?.value||"";
 }
 async function sendWork(kind,blob,mime,extra={}){
@@ -530,12 +528,9 @@ async function makeSlideImage(g,e){
     if(cI<per-1&&i<steps.length-1){const ax=bx+bw+8,ay=by+bh/2;x.strokeStyle=MUT;x.lineWidth=4;x.beginPath();x.moveTo(ax,ay);x.lineTo(ax+gap-18,ay);x.stroke();x.fillStyle=MUT;x.beginPath();x.moveTo(ax+gap-16,ay);x.lineTo(ax+gap-30,ay-9);x.lineTo(ax+gap-30,ay+9);x.closePath();x.fill()}
   });
   const py=240+rows*(bh+34)+16,ph=H-py-80,pw=(Wd-160-40)/2;
-  [["ข้อมูลจริง",COOL],["มาตรการ",HEAT]].forEach((p,i)=>{const px=80+i*(pw+40);x.fillStyle=SUNK;rr(x,px,py,pw,ph,18);x.fill();
+  [["มาตรการ · Mitigation (ลดสาเหตุ)",HEAT,e.mitigation],["มาตรการ · Adaptation (รับมือผลกระทบ)",COOL,e.adaptation]].forEach((p,i)=>{const px=80+i*(pw+40);x.fillStyle=SUNK;rr(x,px,py,pw,ph,18);x.fill();
     x.fillStyle=p[1];x.font='600 26px "IBM Plex Sans Thai"';x.fillText(p[0],px+28,py+24);
-    const ix=px+28,iy=py+70,iw=pw-56,ih=ph-96;
-    if(i===0){const used=fitText(x,e.data.text||"—",ix,iy,iw,ih-50,28,400,INK);if(e.data.source) fitText(x,"ที่มา: "+e.data.source,ix,iy+Math.min(used+12,ih-40),iw,40,22,500,MUT)}
-    if(i===1){x.fillStyle=HEAT;x.font='600 22px "IBM Plex Sans Thai"';x.fillText("Mitigation",ix,iy);const u=fitText(x,e.mitigation||"—",ix,iy+34,iw,(ih-80)/2,26,400,INK);
-      const y2=iy+34+Math.min(u,(ih-80)/2)+16;x.fillStyle=COOL;x.font='600 22px "IBM Plex Sans Thai"';x.fillText("Adaptation",ix,y2);fitText(x,e.adaptation||"—",ix,y2+34,iw,iy+ih-(y2+34),26,400,INK)}
+    fitText(x,p[2]||"—",px+28,py+76,pw-56,ph-100,30,400,INK);
   });
   x.fillStyle=MUT;x.font='400 20px "IBM Plex Sans Thai"';x.fillText("282121 · สัปดาห์ที่ 7 · ภาพนี้สร้างจากข้อความที่กลุ่มพิมพ์",80,H-50);
   return await new Promise(r=>c.toBlob(r,"image/png"));

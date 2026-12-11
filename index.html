@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>การเปลี่ยนแปลงสภาพภูมิอากาศ 282121</title>
-<meta name="description" content="ห้องเรียนรายวิชา 282121 สัปดาห์ที่ 7 การเปลี่ยนแปลงสภาพภูมิอากาศ: จัดกลุ่ม สไลด์ งานกลุ่ม นำเสนอ บัตรออก และส่งการบ้าน">
+<meta name="description" content="ห้องเรียนรายวิชา 282121 สัปดาห์ที่ 7 การเปลี่ยนแปลงสภาพภูมิอากาศ: จัดกลุ่ม สไลด์ งานกลุ่ม นำเสนอ และบัตรออก">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -233,14 +233,13 @@ const EXITQ=[
   key:"Mitigation = ลดการปล่อยหรือเพิ่มการดูดกลับ · Adaptation = รับมือผลกระทบ · มาตรการต้องเจาะจง ทำได้จริง เช่น ตั้งแอร์ 26 °C ปิดเมื่อออกจากห้อง"}
 ];
 const MOCK=[["เปิดบท","การเปลี่ยนแปลงสภาพภูมิอากาศ ภาวะโลกร้อน ก๊าซเรือนกระจก และคาร์บอนฟุตพริ้นท์"],["เนื้อหาวันนี้","8 หัวข้อของคาบ"],["01 · Weather vs Climate","Weather คือวันนี้ Climate คือภาพระยะยาว"],["01 · ความเข้าใจผิด","สามความเชื่อที่ต้องแก้ให้ถูก"],["02 · ปรากฏการณ์เรือนกระจก","ผ้าห่มบาง ๆ ที่ทำให้โลกอยู่อาศัยได้"],["02 · ส่วนที่มนุษย์เพิ่ม","มนุษย์ทำให้ “ผ้าห่ม” หนาขึ้น"],["03 · ก๊าซเรือนกระจกหลัก","สามก๊าซหลัก ความแรงต่างกันมาก"],["03 · แหล่งที่มา","ก๊าซแต่ละชนิดมาจากไหน"],["04 · NOAA Mauna Loa","CO₂ ในบรรยากาศยังเพิ่มขึ้นทุกปี"],["04 · NASA GISTEMP","อุณหภูมิผิวโลกสูงเป็นประวัติการณ์"],["04 · BTR1 ของไทย","ภาคพลังงานปล่อยราวสองในสามของประเทศ"],["05 · ผลกระทบ","ผลกระทบที่เกิดขึ้นแล้ว ไม่ใช่อนาคต"],["06 · แนวทางรับมือ","สองแนวทางที่ต้องทำควบคู่กัน"],["06 · ตัวอย่าง","ทำอะไรได้บ้างตั้งแต่วันนี้"],["07 · CO₂e","แปลงทุกก๊าซให้เป็น “สกุลเงินเดียวกัน”"],["07 · Emission Factor","การปล่อย = ข้อมูลกิจกรรม × EF"],["07 · ตัวอย่างการคำนวณ","บ้านหนึ่งหลังปล่อยเท่าไรใน 1 เดือน"],["08 · นิยาม","สองคำที่ฟังคล้ายกัน แต่ขอบเขตต่างกัน"],["08 · เป้าหมายประเทศ","ไทยเลื่อนเป้า Net Zero เร็วขึ้นเป็นปี 2050"],["08 · บุคคลกับประเทศ","ตัวเลขประเทศ คือผลรวมของการตัดสินใจรายวัน"],["สรุปบทเรียน","ห้าประเด็นที่ควรจำ"],["แหล่งข้อมูล","เอกสารอ้างอิง"]];
-const ROUTES=["landing","steps","slides","groups","work","present","exit","homework"];
+const ROUTES=["landing","steps","slides","groups","work","present","exit"];
 const STEPS=[
  {r:"slides",n:"01",t:"สไลด์บรรยาย",d:"สไลด์ตัวอย่าง 22 หน้า อาจารย์อัปโหลดไฟล์จริงทับได้ทุกเมื่อ"},
  {r:"groups",n:"02",t:"สุ่มจัดกลุ่ม",d:"สุ่มนิสิต 53 คนเป็น 9 กลุ่ม คละหลักสูตรและเพศ พร้อมสถานการณ์ประจำกลุ่ม"},
  {r:"work",n:"03",t:"อภิปรายกลุ่ม",d:"ถ่ายรูปแผ่นงาน A4 แล้วส่งภาพนำเสนอ ทำจาก AI ของกลุ่มหรือพิมพ์ให้ระบบสร้าง"},
  {r:"present",n:"04",t:"นำเสนอและซักถามสด",d:"สุ่มผู้นำเสนอและผู้ถาม พร้อมนาฬิกาจับเวลา"},
- {r:"exit",n:"05",t:"บัตรออกรายกลุ่ม",d:"สุ่มผู้ตอบ 3 คำถาม ตอบครบแล้วกลุ่มออกจากห้องได้"},
- {r:"homework",n:"06",t:"ส่งการบ้าน",d:"ทำในกระดาษ A4 ถ่ายรูปแล้วอัปโหลดด้วยรหัสนิสิต"}
+ {r:"exit",n:"05",t:"บัตรออกรายกลุ่ม",d:"สุ่มผู้ตอบ 3 คำถาม ตอบครบแล้วกลุ่มออกจากห้องได้"}
 ];
 
 /* ---------------- state ---------------- */
@@ -311,7 +310,7 @@ async function load(quiet){
   S.loading=false;render(quiet);
 }
 setInterval(()=>{if(document.hidden||S.busy||!API) return;const r=route();
-  if(S.teacher&&["groups","work","present","exit","homework"].includes(r)) load(true);
+  if(S.teacher&&["groups","work","present","exit"].includes(r)) load(true);
   else if(r==="work") load(true)},S.teacher?6000:15000);
 
 /* ---------------- shell ---------------- */
@@ -368,7 +367,7 @@ function vHome(v){
   <div class="steps">${STEPS.map(s=>{const [k,t]=statusOf(s.r);return `<button class="step" data-go="${s.r}"><span class="num">ขั้นที่ ${s.n}</span><h3>${h(s.t)}</h3><p>${h(s.d)}</p><span class="chip ${k}">${h(t)}</span></button>`}).join("")}</div>
   ${S.teacher?resetPanel():""}`;
 }
-const RESET_PARTS=[["groups","การจัดกลุ่ม",true],["work","งานกลุ่ม",true],["present","ผลการนำเสนอ",true],["exit","บัตรออก",true],["homework","รายการส่งการบ้าน",true],["settings","กำหนดส่งการบ้าน",true],["slides","สไลด์บรรยาย",false]];
+const RESET_PARTS=[["groups","การจัดกลุ่ม",true],["work","งานกลุ่ม",true],["present","ผลการนำเสนอ",true],["exit","บัตรออก",true],["slides","สไลด์บรรยาย",false]];
 function resetPanel(){
   if(!S.resetOpen) return `<div class="row" style="margin-top:28px"><span class="spacer"></span><button class="btn ghost" data-act="reset-open">รีเซ็ตค่าทั้งหมดเพื่อเริ่มใหม่</button></div>`;
   return `<form class="panel stack" id="resetform" style="margin-top:28px;border-color:var(--bad)">
